@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <title>原神兌換碼小幫手</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <h1>原神兌換碼小幫手</h1>
+
+    <form id="form">
+      <label for="role">角色</label>
+      <select id="role" disabled>
+        <option>讀取中…</option>
+      </select>
+
+      <label for="code">兌換碼或兌換網址</label>
+      <input id="code" autocomplete="off" spellcheck="false" placeholder="例如 GS73XIABBB" />
+
+      <button id="submit" type="submit" disabled>兌換</button>
+    </form>
+
+    <p id="message" role="status" hidden></p>
+    <button id="login" type="button" class="secondary" hidden>前往官方兌換頁登入</button>
+
+    <section>
+      <h2>自動兌換</h2>
+      <label class="toggle"><input id="auto" type="checkbox" />每 3 小時檢查，兌換到上方選擇的角色</label>
+      <p id="status" role="status"></p>
+      <button id="check" type="button" class="secondary">立即檢查新碼</button>
+    </section>
+
+    <section>
+      <h2>最近紀錄</h2>
+      <ul id="history"></ul>
+    </section>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
