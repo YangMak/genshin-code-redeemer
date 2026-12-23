@@ -1,5 +1,7 @@
 # 原神兌換碼小幫手
 
+中文 | [English](README.en.md)
+
 自動尋找並兌換《原神》兌換碼的 Chrome 插件，使用你瀏覽器現有的 HoYoverse 登入狀態，不需要輸入帳號密碼。
 
 > [!IMPORTANT]
