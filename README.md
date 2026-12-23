@@ -25,7 +25,7 @@
 
 | 兌換 | 紀錄 |
 |:---:|:---:|
-| <img src="docs/redeem.png" width="320" alt="兌換分頁：角色選單、下次檢查倒數、自動兌換開關與手動輸入欄" /> | <img src="docs/history.png" width="320" alt="紀錄分頁：每組兌換碼的結果與獲得的物品" /> |
+| <img src="docs/redeem.png" width="320" alt="兌換分頁：角色選單、下次檢查倒數、自動兌換開關、手動輸入欄、通知選單與切換帳號按鈕" /> | <img src="docs/history.png" width="320" alt="紀錄分頁：目前角色每組兌換碼的結果與獲得的物品" /> |
 
 兌換成功後，獎勵會寄到遊戲內信箱：
 

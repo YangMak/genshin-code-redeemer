@@ -25,7 +25,7 @@ Only the global version (HoYoverse accounts) is supported. Mainland China server
 
 | Redeem | History |
 |:---:|:---:|
-| <img src="docs/redeem-en.png" width="320" alt="Redeem tab with the character menu, next check countdown, auto redeem switch and code field" /> | <img src="docs/history-en.png" width="320" alt="History tab with the result and items received for each code" /> |
+| <img src="docs/redeem-en.png" width="320" alt="Redeem tab with the character menu, next check countdown, auto redeem switch, code field, notification menu and switch account button" /> | <img src="docs/history-en.png" width="320" alt="History tab with the result and items received for each of the selected character's codes" /> |
 
 Rewards are sent to your in-game mail:
 
