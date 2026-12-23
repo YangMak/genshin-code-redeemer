@@ -1,31 +1,48 @@
-import { GIFT_PAGE } from "./hoyo.js";
+import { classify, giftPage } from "./hoyo.js";
+import { getLang, translate, translateAll } from "./i18n.js";
 import { findItem } from "./items.js";
 
 const $ = (id) => document.getElementById(id);
 const store = chrome.storage.local;
-const REGIONS = { os_asia: "亞服", os_cht: "台港澳服", os_usa: "美服", os_euro: "歐服" };
-let roles = [];
+
+let lang = await getLang();
+const t = (key, params) => translate(lang, key, params);
+
+// 目前顯示的狀態，切換語言時用來重新顯示
+let roles = null;
+let account = { key: "loading", state: "" };
+let message = null;
+let checking = false;
 
 const formatTime = (time) =>
-  new Date(time).toLocaleString("zh-TW", {
+  new Date(time).toLocaleString(lang === "zh" ? "zh-TW" : "en-US", {
     month: "numeric",
     day: "numeric",
     hour: "2-digit",
     minute: "2-digit",
-    hour12: false,
+    hourCycle: "h23",
   });
 
+const pluginError = (error) => ({
+  status: "error",
+  key: "pluginError",
+  params: { reason: error.message },
+});
+
 function showMessage(result) {
-  const message = $("message");
-  message.hidden = !result;
-  message.textContent = result?.text ?? "";
-  message.className = result?.status === "success" ? "ok" : result?.status ? "bad" : "";
+  message = result;
+  $("message").hidden = !result;
+  $("message").textContent = result ? t(result.key, result.params) : "";
+  $("message").className = result?.status === "success" ? "ok" : result?.status ? "bad" : "";
 }
 
-function showAccount(text, state) {
-  $("account").textContent = text;
+function showAccount(key, state) {
+  account = { key, state };
+  $("account").textContent = t(key);
   $("account").className = state;
 }
+
+// ---- 紀錄 ----
 
 function rewardList(rewards, itemTable) {
   const list = document.createElement("div");
@@ -41,10 +58,18 @@ function rewardList(rewards, itemTable) {
       icon.src = found.icon;
       chip.append(icon);
     }
-    chip.append(`${found?.label ?? name} ×${count.toLocaleString()}`);
+    // 來源提供的就是英文名稱
+    const label = lang === "zh" && found ? found.label : name;
+    chip.append(`${label} ×${count.toLocaleString("en-US")}`);
     list.append(chip);
   }
   return list;
+}
+
+// 0.4.0 以前的紀錄直接存中文，改用回應代碼找出對應的文字
+function entryText(entry) {
+  const known = entry.key ? entry : classify({ retcode: entry.retcode });
+  return !entry.key && known.key === "unknown" ? entry.text : t(known.key, known.params);
 }
 
 const hasRewards = (entry, rewards) => Object.hasOwn(rewards, entry.code.toUpperCase());
@@ -63,7 +88,7 @@ async function showHistory() {
     code.textContent = entry.code;
     const text = document.createElement("div");
     if (entry.status === "success") text.className = "ok";
-    text.textContent = entry.auto ? `自動：${entry.text}` : entry.text;
+    text.textContent = entry.auto ? t("autoEntry", { text: entryText(entry) }) : entryText(entry);
     item.append(time, code, text);
     if (entry.status === "success" && hasRewards(entry, rewards)) {
       item.append(rewardList(rewards[entry.code.toUpperCase()], itemTable));
@@ -72,7 +97,7 @@ async function showHistory() {
   });
   if (!items.length) {
     const empty = document.createElement("li");
-    empty.textContent = "還沒有兌換紀錄";
+    empty.textContent = t("noHistory");
     items.push(empty);
   }
   $("history").replaceChildren(...items);
@@ -87,12 +112,19 @@ async function fillRewards() {
   }
 }
 
+// ---- 自動兌換 ----
+
+function statusText(lastCheck) {
+  if (checking) return t("checking");
+  if (!lastCheck) return t("neverChecked");
+  const text = lastCheck.messages ? translateAll(lang, lastCheck.messages) : lastCheck.text;
+  return t("lastCheck", { time: formatTime(lastCheck.time), text });
+}
+
 async function showAuto() {
   const { autoEnabled = false, lastCheck } = await store.get(["autoEnabled", "lastCheck"]);
   $("auto").checked = autoEnabled;
-  $("status").textContent = lastCheck
-    ? `上次檢查 ${formatTime(lastCheck.time)}：${lastCheck.text}`
-    : "還沒有檢查過";
+  $("status").textContent = statusText(lastCheck);
   await showCountdown();
 }
 
@@ -100,9 +132,9 @@ async function showCountdown() {
   const alarm = await chrome.alarms.get("check-codes");
   const seconds = Math.ceil(((alarm?.scheduledTime ?? 0) - Date.now()) / 1000);
   if (!$("auto").checked) {
-    $("countdown").textContent = "已關閉";
+    $("countdown").textContent = t("off");
   } else if (seconds <= 0) {
-    $("countdown").textContent = "即將檢查";
+    $("countdown").textContent = t("soon");
   } else {
     const parts = [seconds / 3600, (seconds / 60) % 60, seconds % 60];
     $("countdown").textContent = parts
@@ -111,43 +143,57 @@ async function showCountdown() {
   }
 }
 
+async function check() {
+  $("check").disabled = true;
+  checking = true;
+  $("status").textContent = t("checking");
+  try {
+    await chrome.runtime.sendMessage({ type: "check" });
+  } finally {
+    checking = false;
+    $("check").disabled = false;
+    await showAuto();
+  }
+}
+
+// ---- 角色 ----
+
+function showRoles(uid) {
+  if (!roles) {
+    $("role").replaceChildren(new Option(t(account.key === "loading" ? "loading" : "noRoles")));
+    return;
+  }
+  const options = roles.map((role) => {
+    const region = t(role.region) ?? role.regionName;
+    return new Option(t("role", { name: role.nickname, region, uid: role.uid }), role.uid);
+  });
+  if (!uid) options.unshift(new Option(t("chooseRole"), ""));
+  $("role").replaceChildren(...options);
+  $("role").value = uid;
+}
+
 async function loadRoles() {
   const reply = await chrome.runtime.sendMessage({ type: "roles" });
   if (!reply?.roles) {
-    $("role").replaceChildren(new Option("無法讀取角色"));
-    const error = reply?.error ?? reply ?? { status: "error", text: "插件沒有回應，請重新載入" };
+    const error = reply?.error ?? reply ?? { status: "error", key: "noReply" };
     const needLogin = error.status === "login";
-    showAccount(needLogin ? "尚未登入" : "無法連線", "bad");
+    showAccount(needLogin ? "signedOut" : "offline", "bad");
+    showRoles("");
     $("login").hidden = !needLogin;
     if (!needLogin) showMessage(error);
     return;
   }
   roles = reply.roles;
-  showAccount("已登入", "ok");
-  const options = roles.map((role) => {
-    const region = REGIONS[role.region] ?? role.regionName;
-    return new Option(`${role.nickname}（${region}，UID ${role.uid}）`, role.uid);
-  });
+  showAccount("signedIn", "ok");
   const { lastUid } = await store.get("lastUid");
   const saved = roles.length === 1 ? roles[0].uid : lastUid;
   const known = roles.some((role) => role.uid === saved);
-  if (!known) options.unshift(new Option("請選擇角色", ""));
-  $("role").replaceChildren(...options);
-  $("role").value = known ? saved : "";
+  showRoles(known ? saved : "");
   $("role").disabled = false;
   $("submit").disabled = !known;
 }
 
-async function check() {
-  $("check").disabled = true;
-  $("status").textContent = "檢查中，有新碼時每組間隔約 6 秒…";
-  try {
-    await chrome.runtime.sendMessage({ type: "check" });
-  } finally {
-    $("check").disabled = false;
-    await showAuto();
-  }
-}
+// ---- 操作 ----
 
 $("role").addEventListener("change", async () => {
   const uid = $("role").value;
@@ -160,7 +206,7 @@ $("form").addEventListener("submit", async (event) => {
   if ($("submit").disabled) return;
   const role = roles.find((item) => item.uid === $("role").value);
   $("submit").disabled = true;
-  showMessage({ text: "兌換中…" });
+  showMessage({ key: "redeeming" });
   try {
     const result = await chrome.runtime.sendMessage({
       type: "redeem",
@@ -169,13 +215,13 @@ $("form").addEventListener("submit", async (event) => {
     });
     showMessage(result);
     if (result.status === "login") {
-      showAccount("尚未登入", "bad");
+      showAccount("signedOut", "bad");
       $("login").hidden = false;
     }
     if (result.final) $("code").value = "";
     if (result.status === "success") fillRewards();
   } catch (error) {
-    showMessage({ status: "error", text: `插件發生錯誤：${error.message}` });
+    showMessage(pluginError(error));
   } finally {
     $("submit").disabled = false;
   }
@@ -188,9 +234,9 @@ $("auto").addEventListener("change", async () => {
   if (autoEnabled) await check();
 });
 $("check").addEventListener("click", check);
-$("login").addEventListener("click", () => chrome.tabs.create({ url: GIFT_PAGE }));
+$("login").addEventListener("click", () => chrome.tabs.create({ url: giftPage(lang) }));
 
-// ---- 分頁與亮／暗模式 ----
+// ---- 分頁、語言與亮／暗模式 ----
 
 const tabs = [$("tab-redeem"), $("tab-history")];
 
@@ -215,7 +261,7 @@ for (const [index, tab] of tabs.entries()) {
 
 function showThemeLabel() {
   const dark = document.documentElement.dataset.theme === "dark";
-  const label = dark ? "切換為亮色模式" : "切換為暗色模式";
+  const label = t(dark ? "toLight" : "toDark");
   $("theme").title = label;
   $("theme").setAttribute("aria-label", label);
 }
@@ -225,6 +271,38 @@ $("theme").addEventListener("click", () => {
   document.documentElement.dataset.theme = theme;
   localStorage.setItem("theme", theme);
   showThemeLabel();
+});
+
+function showLanguage() {
+  document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
+  document.title = t("appName");
+  for (const element of document.querySelectorAll("[data-text]")) {
+    element.textContent = t(element.dataset.text);
+  }
+  $("role").setAttribute("aria-label", t("roleLabel"));
+  $("code").setAttribute("aria-label", t("codeHint"));
+  $("code").placeholder = t("codeHint");
+
+  // 按鈕顯示要切換過去的語言，並用那個語言說明
+  const [short, label, code] =
+    lang === "zh" ? ["EN", "Switch to English", "en"] : ["中", "切換為中文", "zh-Hant"];
+  $("lang").textContent = short;
+  $("lang").title = label;
+  $("lang").setAttribute("aria-label", label);
+  $("lang").lang = code;
+
+  showThemeLabel();
+  showAccount(account.key, account.state);
+  showRoles(roles ? $("role").value : "");
+  showMessage(message);
+  showHistory();
+  showAuto();
+}
+
+$("lang").addEventListener("click", async () => {
+  lang = lang === "zh" ? "en" : "zh";
+  showLanguage();
+  await store.set({ lang });
 });
 
 // 自動兌換進行時，紀錄會即時更新
@@ -237,11 +315,7 @@ $("version").textContent = `v${chrome.runtime.getManifest().version}`;
 $("logo").addEventListener("error", () => {
   $("logo").src = "icon128.png"; // 官網圖示無法載入時改用插件圖示
 }, { once: true });
-showThemeLabel();
-showHistory();
-showAuto();
+showLanguage();
 setInterval(showCountdown, 1000);
 fillRewards();
-loadRoles().catch((error) =>
-  showMessage({ status: "error", text: `插件發生錯誤：${error.message}` }),
-);
+loadRoles().catch((error) => showMessage(pluginError(error)));

@@ -1,4 +1,5 @@
-import { GIFT_PAGE, getRoles, parseCode, redeem } from "./hoyo.js";
+import { getRoles, giftPage, parseCode, redeem } from "./hoyo.js";
+import { getLang, translate } from "./i18n.js";
 import { fetchItems, findItem } from "./items.js";
 import { fetchCodes } from "./sources.js";
 
@@ -87,20 +88,21 @@ async function refreshRewards() {
 
 async function redeemManually(input, role) {
   const code = parseCode(input);
-  if (!code) return { status: "invalid", final: false, text: "請輸入正確的兌換碼或兌換網址" };
-  if (!role?.uid || !role?.region) return { status: "error", final: false, text: "請先選擇角色" };
+  if (!code) return { status: "invalid", final: false, key: "badInput" };
+  if (!role?.uid || !role?.region) return { status: "error", final: false, key: "roleFirst" };
 
   const entry = { ...(await redeem(code, role)), code, uid: role.uid, time: Date.now() };
   await record(entry);
   return entry;
 }
 
-function notify(id, message) {
-  return chrome.notifications.create(id, {
+async function notify(id, key, params) {
+  const lang = await getLang();
+  await chrome.notifications.create(id, {
     type: "basic",
     iconUrl: "icon128.png",
-    title: "原神兌換碼小幫手",
-    message,
+    title: translate(lang, "appName"),
+    message: translate(lang, key, params),
   });
 }
 
@@ -109,41 +111,42 @@ async function remindLogin() {
   const { loginReminded } = await store.get("loginReminded");
   if (loginReminded) return;
   await store.set({ loginReminded: true });
-  await notify("login", "HoYoverse 登入已過期，自動兌換已暫停。點這裡前往登入。");
+  await notify("login", "loginNotice");
 }
 
+/** 回傳要顯示的訊息：[{ key, params }]。 */
 async function checkCodes() {
   const { roles, error } = await getRoles();
   if (error) {
     if (error.status === "login") await remindLogin();
-    return error.text;
+    return [error];
   }
   await store.remove("loginReminded");
 
   const { lastUid } = await store.get("lastUid");
   const role = roles.length === 1 ? roles[0] : roles.find((item) => item.uid === lastUid);
-  if (!role) return "請先選擇要自動兌換的角色";
+  if (!role) return [{ key: "autoRoleFirst" }];
 
   const done = (await getDone())[role.uid] ?? {};
   const listed = await fetchCodes();
   await saveRewards(listed);
   const codes = listed.codes.filter((code) => !Object.hasOwn(done, code));
-  if (!codes.length) return "沒有新的兌換碼";
+  if (!codes.length) return [{ key: "noNewCodes" }];
 
   const redeemed = [];
   let tried = 0;
   let unclear = 0; // 連續沒有確定結果的次數
-  let stopped = "";
+  let stopped = null;
   for (const code of codes.slice(0, MAX_PER_RUN)) {
     if (tried > 0) await sleep(REDEEM_GAP_MS);
     const result = await redeem(code, role);
     if (result.status === "login") {
       await remindLogin();
-      stopped = result.text;
+      stopped = result;
       break;
     }
     if (result.retcode === undefined) {
-      stopped = result.text; // 連線問題，下次再試
+      stopped = result; // 連線問題，下次再試
       break;
     }
     tried++;
@@ -151,25 +154,26 @@ async function checkCodes() {
     if (result.status === "success") redeemed.push(code);
     unclear = result.final ? 0 : unclear + 1;
     if (unclear >= 2) {
-      stopped = "連續兩次沒有確定結果，先暫停，下次再試";
+      stopped = { key: "paused" };
       break;
     }
   }
 
-  if (redeemed.length) {
-    await notify("redeemed", `成功兌換 ${redeemed.length} 組：${redeemed.join("、")}`);
-  }
-  const summary = `試了 ${tried} 組新碼，成功 ${redeemed.length} 組`;
-  return stopped ? `${summary}。${stopped}` : summary;
+  if (redeemed.length) await notify("redeemed", "redeemedNotice", { codes: redeemed });
+  const summary = { key: "summary", params: { tried, redeemed: redeemed.length } };
+  return stopped ? [summary, stopped] : [summary];
 }
 
 // 同時間只跑一次；重複觸發會等同一次的結果
 let running = null;
 function runCheck() {
   running ??= checkCodes()
-    .catch((error) => `檢查失敗：${error.message}`)
-    .then(async (text) => {
-      const lastCheck = { time: Date.now(), text };
+    .catch((error) => [
+      error.key ? { key: error.key } : { key: "checkFailed", params: { reason: error.message } },
+    ])
+    .then(async (results) => {
+      const messages = results.map(({ key, params }) => ({ key, params }));
+      const lastCheck = { time: Date.now(), messages };
       await store.set({ lastCheck });
       return lastCheck;
     })
@@ -199,9 +203,9 @@ chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === ALARM) return runAutomatically();
 });
 
-chrome.notifications.onClicked.addListener((id) => {
+chrome.notifications.onClicked.addListener(async (id) => {
   chrome.notifications.clear(id);
-  if (id === "login") chrome.tabs.create({ url: GIFT_PAGE });
+  if (id === "login") chrome.tabs.create({ url: giftPage(await getLang()) });
 });
 
 const handlers = {
@@ -215,7 +219,12 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   const handler = handlers[message?.type];
   if (!handler) return false;
   handler(message).then(sendResponse, (error) =>
-    sendResponse({ status: "error", final: false, text: `插件發生錯誤：${error.message}` }),
+    sendResponse({
+      status: "error",
+      final: false,
+      key: "pluginError",
+      params: { reason: error.message },
+    }),
   );
   return true; // 非同步回覆
 });

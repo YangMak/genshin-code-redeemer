@@ -39,7 +39,7 @@ async function readSource({ url, read }) {
 export async function fetchCodes() {
   const results = await Promise.allSettled(SOURCES.map(readSource));
   const working = results.filter((result) => result.status === "fulfilled");
-  if (!working.length) throw new Error("兌換碼來源都連不上");
+  if (!working.length) throw Object.assign(new Error("No code source"), { key: "sourcesDown" });
 
   const codes = new Set();
   const rewards = {};

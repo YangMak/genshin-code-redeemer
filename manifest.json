@@ -1,13 +1,14 @@
 {
   "manifest_version": 3,
-  "name": "原神兌換碼小幫手",
-  "description": "用瀏覽器現有的 HoYoverse 登入狀態兌換原神兌換碼（非官方工具）。",
-  "version": "0.4.0",
+  "name": "__MSG_name__",
+  "description": "__MSG_description__",
+  "default_locale": "en",
+  "version": "0.5.0",
   "minimum_chrome_version": "123",
   "icons": { "128": "icon128.png" },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "原神兌換碼小幫手"
+    "default_title": "__MSG_name__"
   },
   "background": {
     "service_worker": "background.js",
