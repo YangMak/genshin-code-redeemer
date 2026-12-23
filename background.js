@@ -1,4 +1,4 @@
-import { getRoles, giftPage, parseCode, redeem } from "./hoyo.js";
+import { getRoles, giftPage, parseCode, pickRole, redeem } from "./hoyo.js";
 import { getLang, translate } from "./i18n.js";
 import { fetchItems, findItem } from "./items.js";
 import { fetchCodes } from "./sources.js";
@@ -8,7 +8,7 @@ const CHECK_MINUTES = 180;
 const REDEEM_GAP_MS = 6000; // 兩次兌換的間隔，避免請求太頻繁
 const MAX_PER_RUN = 20;
 const MAX_FAILURES = 5; // 同一組碼一直得到不明結果時，最多試幾次
-const HISTORY_LIMIT = 200;
+const HISTORY_LIMIT = 200; // 每個角色最多保留幾筆紀錄
 const HOUR_MS = 60 * 60 * 1000;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -44,7 +44,9 @@ async function writeRecord(entry) {
   }
   if (finished) (done[entry.uid] ??= {})[code] = entry.status;
 
-  await store.set({ done, failures, history: [entry, ...history].slice(0, HISTORY_LIMIT) });
+  const entries = [entry, ...history];
+  const oldest = entries.filter((item) => item.uid === entry.uid)[HISTORY_LIMIT];
+  await store.set({ done, failures, history: entries.filter((item) => item !== oldest) });
 }
 
 // 排隊寫入，避免手動與自動同時兌換時互相覆蓋
@@ -106,10 +108,16 @@ async function notify(id, key, params) {
   });
 }
 
+// 使用者選的通知程度：all（全部）、minimal（只通知需要登入）、off（關閉）
+async function getNotices() {
+  const { notices = "all" } = await store.get("notices");
+  return notices;
+}
+
 // 登入過期只提醒一次，重新登入後才會再提醒
 async function remindLogin() {
   const { loginReminded } = await store.get("loginReminded");
-  if (loginReminded) return;
+  if (loginReminded || (await getNotices()) === "off") return;
   await store.set({ loginReminded: true });
   await notify("login", "loginNotice");
 }
@@ -123,8 +131,7 @@ async function checkCodes() {
   }
   await store.remove("loginReminded");
 
-  const { lastUid } = await store.get("lastUid");
-  const role = roles.length === 1 ? roles[0] : roles.find((item) => item.uid === lastUid);
+  const role = await pickRole(roles);
   if (!role) return [{ key: "autoRoleFirst" }];
 
   const done = (await getDone())[role.uid] ?? {};
@@ -159,7 +166,10 @@ async function checkCodes() {
     }
   }
 
-  if (redeemed.length) await notify("redeemed", "redeemedNotice", { codes: redeemed });
+  if (redeemed.length && (await getNotices()) === "all") {
+    const region = translate(await getLang(), role.region) ?? role.regionName;
+    await notify("redeemed", "redeemedNotice", { region, codes: redeemed });
+  }
   const summary = { key: "summary", params: { tried, redeemed: redeemed.length } };
   return stopped ? [summary, stopped] : [summary];
 }

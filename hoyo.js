@@ -94,6 +94,24 @@ export async function getRoles() {
   }
 }
 
+// 選過的 UID，最近的在前面。切換帳號後，就能找回那個帳號上次選的角色。
+async function getChosenUids() {
+  const { chosenUids, lastUid } = await chrome.storage.local.get(["chosenUids", "lastUid"]);
+  return chosenUids ?? (lastUid ? [lastUid] : []); // 0.5.0 以前只記一個 lastUid
+}
+
+export async function rememberRole(uid) {
+  const others = (await getChosenUids()).filter((item) => item !== uid);
+  await chrome.storage.local.set({ chosenUids: [uid, ...others] });
+}
+
+/** 找出目前帳號要使用的角色；有多個角色又沒選過時回傳 undefined。 */
+export async function pickRole(roles) {
+  if (roles.length === 1) return roles[0];
+  const uid = (await getChosenUids()).find((item) => roles.some((role) => role.uid === item));
+  return roles.find((role) => role.uid === uid);
+}
+
 export async function redeem(code, { uid, region }) {
   try {
     return classify(await getJson(REDEEM_URL, { uid, region, cdkey: code }));

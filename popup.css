@@ -319,6 +319,13 @@ form {
   margin-top: auto;
 }
 
+#unofficial {
+  margin: -4px 0 -6px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+
 #account.ok,
 .ok {
   color: var(--ok);
@@ -332,11 +339,24 @@ form {
 /* 紀錄 */
 
 #panel-history {
+  gap: 0;
+  height: 388px;
   padding: 0;
 }
 
+#history-role {
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--line);
+  background: light-dark(#faf6e8, #21270f);
+  color: light-dark(#5a24dc, #c6db70);
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
 ul {
-  height: 388px;
+  flex: 1;
+  min-height: 0;
   margin: 0;
   padding: 0 16px;
   overflow-y: auto;
@@ -387,8 +407,10 @@ li .rewards {
 }
 
 footer {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-height: 43px;
   padding: 8px 16px;
   border-top: 1px solid var(--line);
   background: var(--bar);
@@ -397,5 +419,69 @@ footer {
 }
 
 footer a {
+  grid-column: 3;
+  justify-self: end;
   color: inherit;
+}
+
+#notices {
+  gap: 4px;
+  justify-self: start;
+  min-height: 26px;
+  padding: 0;
+  font-weight: 400;
+}
+
+#notices:hover {
+  color: var(--text);
+}
+
+#notices svg {
+  width: 14px;
+  height: 14px;
+}
+
+footer:has(+ :popover-open) .chevron {
+  transform: rotate(180deg);
+}
+
+#notices-menu {
+  inset: auto auto 47px 8px;
+  width: 236px;
+  margin: 0;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--field);
+  color: var(--text);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 30%);
+}
+
+#notices-menu button {
+  gap: 12px;
+  justify-content: flex-start;
+  width: 100%;
+  padding: 8px 10px;
+  font-weight: 400;
+  text-align: left;
+  white-space: normal;
+}
+
+#notices-menu button:hover {
+  background: var(--tint);
+}
+
+#notices-menu button[aria-pressed="true"] {
+  border-color: var(--accent-text);
+}
+
+#notices-menu small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+#switch {
+  min-height: 26px;
+  padding: 2px 12px;
 }

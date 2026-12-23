@@ -15,6 +15,13 @@ const TEXT = {
     checkNow: "立即檢查新碼",
     unofficial: "非官方工具",
     report: "回報問題",
+    notices: ({ level }) => `通知：${{ all: "全部", minimal: "精簡", off: "關閉" }[level]}`,
+    noticesAllTitle: "全部通知",
+    noticesAllHint: "兌換成功和需要登入時",
+    noticesMinimalTitle: "精簡通知",
+    noticesMinimalHint: "只在需要登入時",
+    noticesOffTitle: "關閉通知",
+    noticesOffHint: "不會打擾你",
     toDark: "切換為暗色模式",
     toLight: "切換為亮色模式",
     roleLabel: "兌換到哪個角色",
@@ -22,6 +29,8 @@ const TEXT = {
     loading: "讀取中…",
     signedIn: "已登入",
     signedOut: "尚未登入",
+    switchAccount: "切換帳號",
+    switchHint: "開啟官方兌換頁，登出後改用其他帳號登入",
     offline: "無法連線",
     noRoles: "無法讀取角色",
     chooseRole: "請選擇角色",
@@ -37,6 +46,7 @@ const TEXT = {
     checking: "檢查中，有新碼時每組間隔約 6 秒…",
     redeeming: "兌換中…",
     noHistory: "還沒有兌換紀錄",
+    allRoles: "所有角色",
     autoEntry: ({ text }) => `自動：${text}`,
 
     success: "兌換成功，獎勵會寄到遊戲內信箱",
@@ -66,7 +76,8 @@ const TEXT = {
     paused: "連續兩次沒有確定結果，先暫停，下次再試",
     sourcesDown: "兌換碼來源都連不上",
     checkFailed: ({ reason }) => `檢查失敗：${reason}`,
-    redeemedNotice: ({ codes }) => `成功兌換 ${codes.length} 組：${codes.join("、")}`,
+    redeemedNotice: ({ region, codes }) =>
+      `${region}成功兌換 ${codes.length} 組：${codes.join("、")}`,
     loginNotice: "HoYoverse 登入已過期，自動兌換已暫停。點這裡前往登入。",
   },
   en: {
@@ -84,6 +95,14 @@ const TEXT = {
     checkNow: "Check for new codes",
     unofficial: "Unofficial tool",
     report: "Report an issue",
+    // 底部空間有限，只顯示選項
+    notices: ({ level }) => ({ all: "All", minimal: "Minimal", off: "Off" })[level],
+    noticesAllTitle: "All notifications",
+    noticesAllHint: "Redeemed codes and sign-in",
+    noticesMinimalTitle: "Minimal notifications",
+    noticesMinimalHint: "Only when sign-in is needed",
+    noticesOffTitle: "Notifications off",
+    noticesOffHint: "You won't be disturbed",
     toDark: "Switch to dark mode",
     toLight: "Switch to light mode",
     roleLabel: "Character to redeem for",
@@ -91,6 +110,8 @@ const TEXT = {
     loading: "Loading…",
     signedIn: "Signed in",
     signedOut: "Not signed in",
+    switchAccount: "Switch account",
+    switchHint: "Opens the official page, where you can sign out and use another account",
     offline: "Can't connect",
     noRoles: "Can't load characters",
     chooseRole: "Choose a character",
@@ -106,6 +127,7 @@ const TEXT = {
     checking: "Checking… about 6 seconds between new codes",
     redeeming: "Redeeming…",
     noHistory: "No codes redeemed yet",
+    allRoles: "All characters",
     autoEntry: ({ text }) => `Auto: ${text}`,
 
     success: "Redeemed. Rewards will arrive in your in-game mail",
@@ -137,8 +159,8 @@ const TEXT = {
     paused: "Paused after two unclear results. Will try again next time",
     sourcesDown: "Can't reach any code source",
     checkFailed: ({ reason }) => `Check failed: ${reason}`,
-    redeemedNotice: ({ codes }) =>
-      `Redeemed ${codes.length} ${codes.length === 1 ? "code" : "codes"}: ${codes.join(", ")}`,
+    redeemedNotice: ({ region, codes }) =>
+      `${region}: redeemed ${codes.length} ${codes.length === 1 ? "code" : "codes"}: ${codes.join(", ")}`,
     loginNotice: "Your HoYoverse session has expired, so auto redeem is paused. Click to sign in.",
   },
 };

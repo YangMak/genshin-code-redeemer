@@ -68,16 +68,38 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 7 7 6 7 4.5S10.5 2.5 12 7c1.5-4.5 5-4 5-2.5S15 7 12 7z" /></svg>
         <span data-text="checkNow"></span>
       </button>
+      <p id="unofficial" data-text="unofficial"></p>
     </main>
 
     <main id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden>
+      <p id="history-role"></p>
       <ul id="history"></ul>
     </main>
 
     <footer>
-      <span data-text="unofficial"></span>
+      <button id="notices" type="button" popovertarget="notices-menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9M10 20a2.3 2.3 0 0 0 4 0" /></svg>
+        <span></span>
+        <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+      </button>
+      <button id="switch" type="button" class="secondary" data-text="switchAccount" hidden></button>
       <a href="https://github.com/YangMak/genshin-code-redeemer/issues" target="_blank" rel="noreferrer" data-text="report"></a>
     </footer>
+
+    <div id="notices-menu" popover>
+      <button type="button" value="all">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9M10 20a2.3 2.3 0 0 0 4 0" /><path d="M2 8a9 9 0 0 1 2.5-5M22 8a9 9 0 0 0-2.5-5" /></svg>
+        <span><span data-text="noticesAllTitle"></span><small data-text="noticesAllHint"></small></span>
+      </button>
+      <button type="button" value="minimal">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9M10 20a2.3 2.3 0 0 0 4 0" /></svg>
+        <span><span data-text="noticesMinimalTitle"></span><small data-text="noticesMinimalHint"></small></span>
+      </button>
+      <button type="button" value="off">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9M10 20a2.3 2.3 0 0 0 4 0" /><path d="m3 3 18 18" /></svg>
+        <span><span data-text="noticesOffTitle"></span><small data-text="noticesOffHint"></small></span>
+      </button>
+    </div>
 
     <script type="module" src="popup.js"></script>
   </body>

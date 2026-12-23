@@ -1,4 +1,4 @@
-import { classify, giftPage } from "./hoyo.js";
+import { classify, giftPage, pickRole, rememberRole } from "./hoyo.js";
 import { getLang, translate, translateAll } from "./i18n.js";
 import { findItem } from "./items.js";
 
@@ -10,9 +10,11 @@ const t = (key, params) => translate(lang, key, params);
 
 // 目前顯示的狀態，切換語言時用來重新顯示
 let roles = null;
+let savedRole = null; // 上次的角色，角色還沒讀到或未登入時使用
 let account = { key: "loading", state: "" };
 let message = null;
 let checking = false;
+let notices = "all"; // 通知程度：all、minimal、off
 
 const formatTime = (time) =>
   new Date(time).toLocaleString(lang === "zh" ? "zh-TW" : "en-US", {
@@ -72,6 +74,12 @@ function entryText(entry) {
   return !entry.key && known.key === "unknown" ? entry.text : t(known.key, known.params);
 }
 
+const roleText = ({ nickname, region, regionName, uid }) =>
+  t("role", { name: nickname, region: t(region) ?? regionName, uid });
+
+const currentRole = () =>
+  roles ? roles.find((role) => role.uid === $("role").value) : savedRole;
+
 const hasRewards = (entry, rewards) => Object.hasOwn(rewards, entry.code.toUpperCase());
 
 async function showHistory() {
@@ -80,7 +88,11 @@ async function showHistory() {
     rewards = {},
     items: itemTable,
   } = await store.get(["history", "rewards", "items"]);
-  const items = history.slice(0, 30).map((entry) => {
+  // 只列出目前角色的紀錄；不知道是哪個角色時全部列出
+  const role = currentRole();
+  $("history-role").textContent = role ? roleText(role) : t("allRoles");
+  const shown = role ? history.filter((entry) => entry.uid === role.uid) : history;
+  const items = shown.slice(0, 30).map((entry) => {
     const item = document.createElement("li");
     const time = document.createElement("time");
     time.textContent = formatTime(entry.time);
@@ -163,13 +175,16 @@ function showRoles(uid) {
     $("role").replaceChildren(new Option(t(account.key === "loading" ? "loading" : "noRoles")));
     return;
   }
-  const options = roles.map((role) => {
-    const region = t(role.region) ?? role.regionName;
-    return new Option(t("role", { name: role.nickname, region, uid: role.uid }), role.uid);
-  });
+  const options = roles.map((role) => new Option(roleText(role), role.uid));
   if (!uid) options.unshift(new Option(t("chooseRole"), ""));
   $("role").replaceChildren(...options);
   $("role").value = uid;
+}
+
+// 角色改變後更新紀錄，並記住角色供下次開啟時使用
+async function roleChanged() {
+  const role = currentRole();
+  await Promise.all([role && store.set({ savedRole: role }), showHistory()]);
 }
 
 async function loadRoles() {
@@ -185,12 +200,12 @@ async function loadRoles() {
   }
   roles = reply.roles;
   showAccount("signedIn", "ok");
-  const { lastUid } = await store.get("lastUid");
-  const saved = roles.length === 1 ? roles[0].uid : lastUid;
-  const known = roles.some((role) => role.uid === saved);
-  showRoles(known ? saved : "");
+  $("switch").hidden = false;
+  const role = await pickRole(roles);
+  showRoles(role?.uid ?? "");
   $("role").disabled = false;
-  $("submit").disabled = !known;
+  $("submit").disabled = !role;
+  await roleChanged();
 }
 
 // ---- 操作 ----
@@ -198,7 +213,7 @@ async function loadRoles() {
 $("role").addEventListener("change", async () => {
   const uid = $("role").value;
   $("submit").disabled = !uid;
-  if (uid) await store.set({ lastUid: uid });
+  await Promise.all([uid && rememberRole(uid), roleChanged()]);
 });
 
 $("form").addEventListener("submit", async (event) => {
@@ -217,6 +232,7 @@ $("form").addEventListener("submit", async (event) => {
     if (result.status === "login") {
       showAccount("signedOut", "bad");
       $("login").hidden = false;
+      $("switch").hidden = true;
     }
     if (result.final) $("code").value = "";
     if (result.status === "success") fillRewards();
@@ -234,7 +250,30 @@ $("auto").addEventListener("change", async () => {
   if (autoEnabled) await check();
 });
 $("check").addEventListener("click", check);
-$("login").addEventListener("click", () => chrome.tabs.create({ url: giftPage(lang) }));
+for (const id of ["login", "switch"]) {
+  $(id).addEventListener("click", () => chrome.tabs.create({ url: giftPage(lang) }));
+}
+
+// ---- 通知 ----
+
+const noticeButtons = [...$("notices-menu").querySelectorAll("button")];
+
+function showNotices() {
+  $("notices").querySelector("span").textContent = t("notices", { level: notices });
+  const label = t({ all: "noticesAllTitle", minimal: "noticesMinimalTitle", off: "noticesOffTitle" }[notices]);
+  $("notices").title = label;
+  $("notices").setAttribute("aria-label", label);
+  for (const button of noticeButtons) button.setAttribute("aria-pressed", button.value === notices);
+}
+
+for (const button of noticeButtons) {
+  button.addEventListener("click", async () => {
+    notices = button.value;
+    showNotices();
+    $("notices-menu").hidePopover();
+    await store.set({ notices });
+  });
+}
 
 // ---- 分頁、語言與亮／暗模式 ----
 
@@ -291,6 +330,8 @@ function showLanguage() {
   $("lang").setAttribute("aria-label", label);
   $("lang").lang = code;
 
+  $("switch").title = t("switchHint");
+  showNotices();
   showThemeLabel();
   showAccount(account.key, account.state);
   showRoles(roles ? $("role").value : "");
@@ -315,6 +356,7 @@ $("version").textContent = `v${chrome.runtime.getManifest().version}`;
 $("logo").addEventListener("error", () => {
   $("logo").src = "icon128.png"; // 官網圖示無法載入時改用插件圖示
 }, { once: true });
+({ savedRole = null, notices = "all" } = await store.get(["savedRole", "notices"]));
 showLanguage();
 setInterval(showCountdown, 1000);
 fillRewards();
