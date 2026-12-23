@@ -13,6 +13,7 @@ A Chrome extension that finds and redeems Genshin Impact codes automatically. It
 - **Manual redeem**: paste a code or an official redeem link
 - **Switching accounts**: opens the official page so you can sign in to another account, and remembers the character you last chose for each one
 - **History**: shows the results for the selected character, with the items, amounts and icons you received
+- **Hidden UID**: shown as `*****` by default. Use the eye icon to switch
 - **No repeat attempts**: codes that are already redeemed, expired or invalid are remembered and not tried again
 - **Desktop notifications**: tells you when codes are redeemed or your sign-in expires. You can limit them to sign-in reminders or turn them off
 - **Multiple characters**: choose which server's character to redeem for

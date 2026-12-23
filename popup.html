@@ -37,7 +37,13 @@
         <div>
           <strong data-text="game"></strong>
           <span id="account"></span>
-          <select id="role" disabled></select>
+          <span class="role-row">
+            <select id="role" disabled></select>
+            <button type="button" class="icon-button uid-toggle" hidden>
+              <svg class="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>
+              <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /><path d="m4 3 16 18" /></svg>
+            </button>
+          </span>
         </div>
       </div>
 
@@ -72,7 +78,13 @@
     </main>
 
     <main id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden>
-      <p id="history-role"></p>
+      <div class="role-bar">
+        <span id="history-role"></span>
+        <button type="button" class="icon-button uid-toggle" hidden>
+          <svg class="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>
+          <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /><path d="m4 3 16 18" /></svg>
+        </button>
+      </div>
       <ul id="history"></ul>
     </main>
 

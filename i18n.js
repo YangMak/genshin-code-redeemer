@@ -25,6 +25,8 @@ const TEXT = {
     toDark: "切換為暗色模式",
     toLight: "切換為亮色模式",
     roleLabel: "兌換到哪個角色",
+    showUid: "顯示 UID",
+    hideUid: "隱藏 UID",
 
     loading: "讀取中…",
     signedIn: "已登入",
@@ -106,6 +108,8 @@ const TEXT = {
     toDark: "Switch to dark mode",
     toLight: "Switch to light mode",
     roleLabel: "Character to redeem for",
+    showUid: "Show UID",
+    hideUid: "Hide UID",
 
     loading: "Loading…",
     signedIn: "Signed in",

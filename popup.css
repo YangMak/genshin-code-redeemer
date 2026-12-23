@@ -146,6 +146,18 @@ button:disabled {
   color: var(--text);
 }
 
+.uid-toggle {
+  flex: none;
+  min-height: 30px;
+}
+
+.role-bar .uid-toggle {
+  color: inherit;
+}
+
+/* 圖示表示目前狀態：睜眼為顯示，劃掉為隱藏 */
+:root[data-uid="shown"] .eye-off,
+:root[data-uid="hidden"] .eye,
 :root[data-theme="light"] .sun,
 :root[data-theme="dark"] .moon {
   display: none;
@@ -220,8 +232,12 @@ main {
   min-width: 0;
 }
 
-.game select {
+.role-row {
+  display: flex;
   grid-column: 1 / -1;
+  gap: 4px;
+  align-items: center;
+  min-width: 0;
 }
 
 #account {
@@ -344,8 +360,13 @@ form {
   padding: 0;
 }
 
-#history-role {
-  padding: 8px 16px;
+.role-bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  padding: 4px 8px 4px 16px;
   border-bottom: 1px solid var(--line);
   background: light-dark(#faf6e8, #21270f);
   color: light-dark(#5a24dc, #c6db70);
