@@ -180,7 +180,7 @@ function runCheck() {
 }
 
 async function runAutomatically() {
-  const { autoEnabled = true } = await store.get("autoEnabled");
+  const { autoEnabled = false } = await store.get("autoEnabled");
   if (autoEnabled) await runCheck();
 }
 

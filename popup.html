@@ -4,36 +4,78 @@
     <meta charset="utf-8" />
     <title>原神兌換碼小幫手</title>
     <link rel="stylesheet" href="popup.css" />
+    <script src="theme.js"></script>
   </head>
   <body>
-    <h1>原神兌換碼小幫手</h1>
+    <header>
+      <img src="icon128.png" alt="" width="32" height="32" />
+      <h1>原神兌換碼小幫手</h1>
+      <span id="version" class="badge"></span>
+      <button id="theme" type="button" class="icon-button">
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19" /></svg>
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" /></svg>
+      </button>
+    </header>
 
-    <form id="form">
-      <label for="role">角色</label>
-      <select id="role" disabled>
-        <option>讀取中…</option>
-      </select>
+    <div class="tabs" role="tablist">
+      <button id="tab-redeem" type="button" role="tab" aria-controls="panel-redeem" aria-selected="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 7 7 6 7 4.5S10.5 2.5 12 7c1.5-4.5 5-4 5-2.5S15 7 12 7z" /></svg>
+        兌換
+      </button>
+      <button id="tab-history" type="button" role="tab" aria-controls="panel-history" aria-selected="false" tabindex="-1">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+        紀錄
+      </button>
+    </div>
 
-      <label for="code">兌換碼或兌換網址</label>
-      <input id="code" autocomplete="off" spellcheck="false" placeholder="例如 GS73XIABBB" />
+    <main id="panel-redeem" role="tabpanel" aria-labelledby="tab-redeem">
+      <div class="game">
+        <img id="logo" src="https://genshin.hoyoverse.com/favicon.ico" alt="" width="40" height="40" referrerpolicy="no-referrer" />
+        <div>
+          <strong>原神</strong>
+          <span id="account">讀取中…</span>
+          <select id="role" aria-label="兌換到哪個角色" disabled>
+            <option>讀取中…</option>
+          </select>
+        </div>
+      </div>
 
-      <button id="submit" type="submit" disabled>兌換</button>
-    </form>
+      <button id="login" type="button" class="secondary" hidden>前往官方兌換頁登入</button>
 
-    <p id="message" role="status" hidden></p>
-    <button id="login" type="button" class="secondary" hidden>前往官方兌換頁登入</button>
+      <p class="countdown">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+        下次檢查：<span id="countdown">--:--:--</span>
+      </p>
 
-    <section>
-      <h2>自動兌換</h2>
-      <label class="toggle"><input id="auto" type="checkbox" />每 3 小時檢查，兌換到上方選擇的角色</label>
+      <label class="card">
+        <span>
+          <strong>自動兌換</strong>
+          <small>每 3 小時尋找並兌換新的碼</small>
+        </span>
+        <input id="auto" type="checkbox" role="switch" />
+      </label>
       <p id="status" role="status"></p>
-      <button id="check" type="button" class="secondary">立即檢查新碼</button>
-    </section>
 
-    <section>
-      <h2>最近紀錄</h2>
+      <form id="form">
+        <input id="code" autocomplete="off" spellcheck="false" aria-label="兌換碼或兌換網址" placeholder="貼上兌換碼或兌換網址" />
+        <button id="submit" type="submit" class="secondary" disabled>兌換</button>
+      </form>
+      <p id="message" role="status" hidden></p>
+
+      <button id="check" type="button" class="primary">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 7 7 6 7 4.5S10.5 2.5 12 7c1.5-4.5 5-4 5-2.5S15 7 12 7z" /></svg>
+        立即檢查新碼
+      </button>
+    </main>
+
+    <main id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden>
       <ul id="history"></ul>
-    </section>
+    </main>
+
+    <footer>
+      <span>非官方工具</span>
+      <a href="https://github.com/YangMak/genshin-code-redeemer/issues" target="_blank" rel="noreferrer">回報問題</a>
+    </footer>
 
     <script type="module" src="popup.js"></script>
   </body>

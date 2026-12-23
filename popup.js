@@ -3,6 +3,7 @@ import { findItem } from "./items.js";
 
 const $ = (id) => document.getElementById(id);
 const store = chrome.storage.local;
+const REGIONS = { os_asia: "亞服", os_cht: "台港澳服", os_usa: "美服", os_euro: "歐服" };
 let roles = [];
 
 const formatTime = (time) =>
@@ -19,7 +20,11 @@ function showMessage(result) {
   message.hidden = !result;
   message.textContent = result?.text ?? "";
   message.className = result?.status === "success" ? "ok" : result?.status ? "bad" : "";
-  $("login").hidden = result?.status !== "login";
+}
+
+function showAccount(text, state) {
+  $("account").textContent = text;
+  $("account").className = state;
 }
 
 function rewardList(rewards, itemTable) {
@@ -57,6 +62,7 @@ async function showHistory() {
     const code = document.createElement("strong");
     code.textContent = entry.code;
     const text = document.createElement("div");
+    if (entry.status === "success") text.className = "ok";
     text.textContent = entry.auto ? `自動：${entry.text}` : entry.text;
     item.append(time, code, text);
     if (entry.status === "success" && hasRewards(entry, rewards)) {
@@ -82,24 +88,46 @@ async function fillRewards() {
 }
 
 async function showAuto() {
-  const { autoEnabled = true, lastCheck } = await store.get(["autoEnabled", "lastCheck"]);
+  const { autoEnabled = false, lastCheck } = await store.get(["autoEnabled", "lastCheck"]);
   $("auto").checked = autoEnabled;
   $("status").textContent = lastCheck
     ? `上次檢查 ${formatTime(lastCheck.time)}：${lastCheck.text}`
     : "還沒有檢查過";
+  await showCountdown();
+}
+
+async function showCountdown() {
+  const alarm = await chrome.alarms.get("check-codes");
+  const seconds = Math.ceil(((alarm?.scheduledTime ?? 0) - Date.now()) / 1000);
+  if (!$("auto").checked) {
+    $("countdown").textContent = "已關閉";
+  } else if (seconds <= 0) {
+    $("countdown").textContent = "即將檢查";
+  } else {
+    const parts = [seconds / 3600, (seconds / 60) % 60, seconds % 60];
+    $("countdown").textContent = parts
+      .map((part) => String(Math.floor(part)).padStart(2, "0"))
+      .join(":");
+  }
 }
 
 async function loadRoles() {
   const reply = await chrome.runtime.sendMessage({ type: "roles" });
   if (!reply?.roles) {
     $("role").replaceChildren(new Option("無法讀取角色"));
-    showMessage(reply?.error ?? reply ?? { status: "error", text: "插件沒有回應，請重新載入" });
+    const error = reply?.error ?? reply ?? { status: "error", text: "插件沒有回應，請重新載入" };
+    const needLogin = error.status === "login";
+    showAccount(needLogin ? "尚未登入" : "無法連線", "bad");
+    $("login").hidden = !needLogin;
+    if (!needLogin) showMessage(error);
     return;
   }
   roles = reply.roles;
-  const options = roles.map(
-    (role) => new Option(`${role.nickname}（${role.regionName}，UID ${role.uid}）`, role.uid),
-  );
+  showAccount("已登入", "ok");
+  const options = roles.map((role) => {
+    const region = REGIONS[role.region] ?? role.regionName;
+    return new Option(`${role.nickname}（${region}，UID ${role.uid}）`, role.uid);
+  });
   const { lastUid } = await store.get("lastUid");
   const saved = roles.length === 1 ? roles[0].uid : lastUid;
   const known = roles.some((role) => role.uid === saved);
@@ -140,6 +168,10 @@ $("form").addEventListener("submit", async (event) => {
       role,
     });
     showMessage(result);
+    if (result.status === "login") {
+      showAccount("尚未登入", "bad");
+      $("login").hidden = false;
+    }
     if (result.final) $("code").value = "";
     if (result.status === "success") fillRewards();
   } catch (error) {
@@ -152,10 +184,48 @@ $("form").addEventListener("submit", async (event) => {
 $("auto").addEventListener("change", async () => {
   const autoEnabled = $("auto").checked;
   await store.set({ autoEnabled });
+  await showCountdown();
   if (autoEnabled) await check();
 });
 $("check").addEventListener("click", check);
 $("login").addEventListener("click", () => chrome.tabs.create({ url: GIFT_PAGE }));
+
+// ---- 分頁與亮／暗模式 ----
+
+const tabs = [$("tab-redeem"), $("tab-history")];
+
+function selectTab(selected) {
+  for (const tab of tabs) {
+    const active = tab === selected;
+    tab.setAttribute("aria-selected", active);
+    tab.tabIndex = active ? 0 : -1;
+    $(tab.getAttribute("aria-controls")).hidden = !active;
+  }
+}
+
+for (const [index, tab] of tabs.entries()) {
+  tab.addEventListener("click", () => selectTab(tab));
+  tab.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    const next = tabs[1 - index];
+    selectTab(next);
+    next.focus();
+  });
+}
+
+function showThemeLabel() {
+  const dark = document.documentElement.dataset.theme === "dark";
+  const label = dark ? "切換為亮色模式" : "切換為暗色模式";
+  $("theme").title = label;
+  $("theme").setAttribute("aria-label", label);
+}
+
+$("theme").addEventListener("click", () => {
+  const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = theme;
+  localStorage.setItem("theme", theme);
+  showThemeLabel();
+});
 
 // 自動兌換進行時，紀錄會即時更新
 chrome.storage.onChanged.addListener((changes) => {
@@ -163,8 +233,14 @@ chrome.storage.onChanged.addListener((changes) => {
   if (changes.lastCheck) showAuto();
 });
 
+$("version").textContent = `v${chrome.runtime.getManifest().version}`;
+$("logo").addEventListener("error", () => {
+  $("logo").src = "icon128.png"; // 官網圖示無法載入時改用插件圖示
+}, { once: true });
+showThemeLabel();
 showHistory();
 showAuto();
+setInterval(showCountdown, 1000);
 fillRewards();
 loadRoles().catch((error) =>
   showMessage({ status: "error", text: `插件發生錯誤：${error.message}` }),

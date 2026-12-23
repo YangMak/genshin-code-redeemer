@@ -7,12 +7,13 @@
 
 ## 功能
 
-- **自動兌換**：每 3 小時及每次開啟 Chrome 時檢查新的兌換碼
+- **自動兌換**：開啟後，每 3 小時及每次開啟 Chrome 時檢查新的兌換碼（預設關閉）
 - **手動兌換**：貼上兌換碼或官方兌換網址即可兌換
 - **兌換紀錄**：顯示結果，以及獲得的物品、數量和圖示
 - **不重複嘗試**：已兌換、過期或無效的碼會記住，不再重試
 - **桌面通知**：兌換成功或登入過期時提醒
 - **多角色**：可選擇要兌換到哪個伺服器的角色
+- **亮／暗模式**：預設跟隨系統，也可以手動切換
 
 僅支援國際服（HoYoverse 帳號），不支援中國大陸伺服器。
 
@@ -20,26 +21,25 @@
 
 需要 Chrome 123 以上版本。
 
-1. 在本頁按 **Code → Download ZIP**，下載後解壓縮。
+1. 到 [Releases](https://github.com/YangMak/genshin-code-redeemer/releases/latest) 下載 `genshin-code-redeemer-v版本號.zip`，並解壓縮。
 2. 在 Chrome 開啟 `chrome://extensions`，打開右上角的「開發人員模式」。
 3. 按「載入未封裝項目」，選擇含有 `manifest.json` 的資料夾。
 
 請保留該資料夾，刪除後插件就無法使用。
 
-> [!NOTE]
-> 自動兌換預設為開啟。如果你已經登入且帳號只有一個角色，安裝後會立刻開始兌換。
-
 ## 使用方式
 
 1. 點插件圖示。若顯示尚未登入，按「前往官方兌換頁登入」，登入後重新打開插件。
 2. 選擇角色。這也是自動兌換的對象。
-3. 之後會自動檢查新碼。也可以按「立即檢查新碼」，或自行貼上兌換碼。
+3. 選擇兌換方式：
+   - **自動**：打開「自動兌換」，插件會立刻檢查一次，之後定時檢查。
+   - **手動**：按「立即檢查新碼」兌換目前所有新的碼，或自行貼上兌換碼。
 
 獎勵會寄到遊戲內信箱。
 
 ### 更新
 
-用新版檔案覆蓋原本的資料夾，再到 `chrome://extensions` 按插件卡片上的重新載入。兌換紀錄會保留。
+插件不會自動更新。下載新版 ZIP，用裡面的檔案覆蓋原本的資料夾，再到 `chrome://extensions` 按插件卡片上的重新載入。兌換紀錄會保留。
 
 ## 運作方式
 
@@ -64,6 +64,7 @@
 | `hoyo-codes.seria.moe` | 兌換碼與獎勵清單 |
 | `api.ennead.cc` | 兌換碼與獎勵清單 |
 | `gi.yatta.moe` | 物品的繁中名稱與圖示 |
+| `genshin.hoyoverse.com` | 小視窗顯示的原神圖示 |
 
 ### 權限
 
@@ -93,18 +94,19 @@
 | `sources.js` | 兌換碼來源 |
 | `items.js` | 物品名稱與圖示 |
 | `popup.html`、`popup.css`、`popup.js` | 小視窗介面 |
+| `theme.js` | 亮／暗模式 |
 
 ## 致謝
 
 - [hoyo-codes](https://github.com/seriaati/hoyo-codes) 與 [hoyoverse-api](https://github.com/torikushiii/hoyoverse-api)：兌換碼清單
 - [Project Yatta](https://gi.yatta.moe)：物品名稱與圖示
 - [genshin.py](https://github.com/seriaati/genshin.py)：兌換參數與錯誤代碼的參考
-- [HoYo.Daily](https://github.com/Axyss/HoYo.Daily)：啟發了這個插件的做法
+- [HoYo.Daily](https://github.com/Axyss/HoYo.Daily)：啟發了這個插件的做法與介面風格
 
 ## 授權與版權
 
 本專案的程式碼採用 [MIT 授權](LICENSE)，不適用於第三方資料與遊戲素材。
 
-《原神》、遊戲內物品名稱與圖示的著作權和商標權均屬 HoYoverse 所有。本專案不包含任何遊戲圖片，圖示在使用時從 Project Yatta 載入。
+《原神》、遊戲內物品名稱與圖示的著作權和商標權均屬 HoYoverse 所有。本專案不包含任何遊戲圖片，圖示在使用時從原神官網與 Project Yatta 載入。
 
 如果你是相關資料的權利人或網站維護者，希望調整使用方式，請開 Issue 告知。
