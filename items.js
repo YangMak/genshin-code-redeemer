@@ -2,6 +2,9 @@
 const API = "https://gi.yatta.moe/api/v2";
 const ICONS = "https://gi.yatta.moe/assets/UI";
 
+/** 用物品編號取得圖示網址。 */
+export const itemIcon = (id) => `${ICONS}/UI_ItemIcon_${id}.png`;
+
 const normalize = (name) =>
   name
     .trim()

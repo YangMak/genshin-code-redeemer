@@ -21,32 +21,140 @@
     </header>
 
     <div class="tabs" role="tablist">
-      <button id="tab-redeem" type="button" role="tab" aria-controls="panel-redeem" aria-selected="true">
+      <button id="tab-notes" type="button" role="tab" aria-controls="panel-notes" aria-selected="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v12l-6 6H5zM13 21v-6h6M9 8h6M9 12h4" /></svg>
+        <span data-text="tabNotes"></span>
+      </button>
+      <button id="tab-checkin" type="button" role="tab" aria-controls="panel-checkin" aria-selected="false" tabindex="-1">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4" /></svg>
+        <span data-text="tabCheckin"></span>
+      </button>
+      <button id="tab-redeem" type="button" role="tab" aria-controls="panel-redeem" aria-selected="false" tabindex="-1">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 7 7 6 7 4.5S10.5 2.5 12 7c1.5-4.5 5-4 5-2.5S15 7 12 7z" /></svg>
         <span data-text="tabRedeem"></span>
       </button>
-      <button id="tab-history" type="button" role="tab" aria-controls="panel-history" aria-selected="false" tabindex="-1">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
-        <span data-text="tabHistory"></span>
-      </button>
     </div>
 
-    <main id="panel-redeem" role="tabpanel" aria-labelledby="tab-redeem">
-      <div class="game">
-        <img id="logo" src="https://genshin.hoyoverse.com/favicon.ico" alt="" width="40" height="40" referrerpolicy="no-referrer" />
-        <div>
-          <strong data-text="game"></strong>
-          <span id="account"></span>
-          <span class="role-row">
-            <select id="role" disabled></select>
-            <button type="button" class="icon-button uid-toggle" hidden>
-              <svg class="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>
-              <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /><path d="m4 3 16 18" /></svg>
-            </button>
-          </span>
+    <section class="account-bar">
+      <img id="logo" src="https://genshin.hoyoverse.com/favicon.ico" alt="" width="40" height="40" referrerpolicy="no-referrer" />
+      <select id="role" disabled></select>
+      <div>
+        <span data-text="tabCheckin"></span>
+        <button id="checkin-account" type="button"></button>
+        <span data-text="tabRedeem"></span>
+        <button id="account" type="button"></button>
+      </div>
+      <button id="uid-toggle" type="button" class="icon-button" hidden>
+        <svg class="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>
+        <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /><path d="m4 3 16 18" /></svg>
+      </button>
+    </section>
+
+    <main id="panel-notes" role="tabpanel" aria-labelledby="tab-notes">
+      <p id="notes-message" role="status"></p>
+      <button id="notes-page" type="button" class="secondary" hidden></button>
+
+      <div id="notes" hidden>
+        <div class="resin">
+          <img id="resin-icon" alt="" width="50" height="50" referrerpolicy="no-referrer" />
+          <div>
+            <span data-text="resin"></span>
+            <strong id="resin"></strong>
+            <progress id="resin-bar" aria-hidden="true"></progress>
+            <small id="resin-note"></small>
+          </div>
+        </div>
+        <div class="tiles">
+          <div class="tile">
+            <img id="coin-icon" alt="" width="38" height="38" referrerpolicy="no-referrer" />
+            <div>
+              <span data-text="coin"></span>
+              <strong id="coin"></strong>
+              <small id="coin-note"></small>
+            </div>
+          </div>
+          <div class="tile">
+            <img id="transformer-icon" alt="" width="38" height="38" referrerpolicy="no-referrer" />
+            <div>
+              <span data-text="transformer"></span>
+              <strong id="transformer"></strong>
+              <small id="transformer-note"></small>
+            </div>
+          </div>
+          <div class="tile">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h3" /></svg>
+            <div>
+              <span data-text="tasks"></span>
+              <strong id="tasks"></strong>
+              <small id="tasks-note"></small>
+            </div>
+          </div>
+          <div class="tile">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4" /></svg>
+            <div>
+              <span data-text="bosses"></span>
+              <strong id="bosses"></strong>
+              <small id="bosses-note"></small>
+            </div>
+          </div>
+        </div>
+        <div class="expeditions">
+          <span data-text="expeditions"></span>
+          <strong id="expeditions"></strong>
+          <div id="expedition-list"></div>
         </div>
       </div>
 
+      <div class="updated">
+        <span id="notes-updated" role="status"></span>
+        <button id="notes-refresh" type="button" class="secondary" data-text="refresh"></button>
+      </div>
+    </main>
+
+    <main id="panel-checkin" role="tabpanel" aria-labelledby="tab-checkin" hidden>
+      <div class="award">
+        <img id="award-icon" alt="" width="44" height="44" referrerpolicy="no-referrer" hidden />
+        <div>
+          <span id="checkin-state" role="status"></span>
+          <a id="checkin-days" target="_blank" rel="noreferrer" hidden></a>
+          <p id="award" hidden><small data-text="checkinAward"></small> <strong id="award-name"></strong></p>
+        </div>
+      </div>
+      <p id="mismatch" class="bad" data-text="mismatch" hidden></p>
+
+      <label class="card">
+        <span>
+          <strong data-text="autoCheckin"></strong>
+          <small id="auto-checkin-status"></small>
+        </span>
+        <input id="auto-checkin" type="checkbox" role="switch" />
+      </label>
+
+      <p id="checkin-message" role="status" hidden></p>
+      <button id="checkin-page" type="button" class="secondary" data-text="checkinPage" hidden></button>
+
+      <button type="button" class="secondary open-sheet" aria-controls="checkin-sheet">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+        <span data-text="checkinHistory"></span>
+      </button>
+      <button id="checkin" type="button" class="primary" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4" /></svg>
+        <span data-text="checkinNow"></span>
+      </button>
+      <p class="note" data-text="checkinNote"></p>
+
+      <section id="checkin-sheet" class="sheet" aria-labelledby="checkin-sheet-title" hidden>
+        <header>
+          <h2 id="checkin-sheet-title" data-text="checkinHistory"></h2>
+          <button type="button" class="icon-button close-sheet">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </header>
+        <div id="records" class="records"></div>
+      </section>
+    </main>
+
+    <main id="panel-redeem" role="tabpanel" aria-labelledby="tab-redeem" hidden>
       <button id="login" type="button" class="secondary" data-text="goLogin" hidden></button>
 
       <p class="countdown">
@@ -70,22 +178,25 @@
       </form>
       <p id="message" role="status" hidden></p>
 
+      <button type="button" class="secondary open-sheet" aria-controls="redeem-sheet">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+        <span data-text="redeemHistory"></span>
+      </button>
       <button id="check" type="button" class="primary">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C9 7 7 6 7 4.5S10.5 2.5 12 7c1.5-4.5 5-4 5-2.5S15 7 12 7z" /></svg>
         <span data-text="checkNow"></span>
       </button>
-      <p id="unofficial" data-text="unofficial"></p>
-    </main>
+      <p class="note" data-text="unofficial"></p>
 
-    <main id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden>
-      <div class="role-bar">
-        <span id="history-role"></span>
-        <button type="button" class="icon-button uid-toggle" hidden>
-          <svg class="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>
-          <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /><path d="m4 3 16 18" /></svg>
-        </button>
-      </div>
-      <ul id="history"></ul>
+      <section id="redeem-sheet" class="sheet" aria-labelledby="redeem-sheet-title" hidden>
+        <header>
+          <h2 id="redeem-sheet-title" data-text="redeemHistory"></h2>
+          <button type="button" class="icon-button close-sheet">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </header>
+        <ul id="history"></ul>
+      </section>
     </main>
 
     <footer>
@@ -94,11 +205,11 @@
         <span></span>
         <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
       </button>
-      <button id="switch" type="button" class="secondary" data-text="switchAccount" hidden></button>
-      <a href="https://github.com/YangMak/genshin-code-redeemer/issues" target="_blank" rel="noreferrer" data-text="report"></a>
+      <button id="switch" type="button" class="secondary" popovertarget="switch-menu" data-text="switchAccount"></button>
+      <a href="https://github.com/YangMak/teyvat-daily/issues" target="_blank" rel="noreferrer" data-text="report"></a>
     </footer>
 
-    <div id="notices-menu" popover>
+    <div id="notices-menu" class="menu" popover>
       <button type="button" value="all">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9M10 20a2.3 2.3 0 0 0 4 0" /><path d="M2 8a9 9 0 0 1 2.5-5M22 8a9 9 0 0 0-2.5-5" /></svg>
         <span><span data-text="noticesAllTitle"></span><small data-text="noticesAllHint"></small></span>
@@ -110,6 +221,17 @@
       <button type="button" value="off">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9M10 20a2.3 2.3 0 0 0 4 0" /><path d="m3 3 18 18" /></svg>
         <span><span data-text="noticesOffTitle"></span><small data-text="noticesOffHint"></small></span>
+      </button>
+    </div>
+
+    <div id="switch-menu" class="menu" popover>
+      <button id="switch-checkin" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" /></svg>
+        <span><span data-text="switchCheckin"></span><small data-text="switchHint"></small></span>
+      </button>
+      <button id="switch-redeem" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" /></svg>
+        <span><span data-text="switchRedeem"></span><small data-text="switchHint"></small></span>
       </button>
     </div>
 

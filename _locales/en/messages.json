@@ -1,6 +1,6 @@
 {
-  "name": { "message": "Genshin Code Redeemer" },
+  "name": { "message": "Teyvat Daily" },
   "description": {
-    "message": "Redeems Genshin Impact codes using your browser's existing HoYoverse sign-in (unofficial tool)."
+    "message": "Real-time notes, daily check-in and code redemption for Genshin Impact, using your browser's sign-in (unofficial tool)."
   }
 }

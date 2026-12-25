@@ -146,15 +146,6 @@ button:disabled {
   color: var(--text);
 }
 
-.uid-toggle {
-  flex: none;
-  min-height: 30px;
-}
-
-.role-bar .uid-toggle {
-  color: inherit;
-}
-
 /* 圖示表示目前狀態：睜眼為顯示，劃掉為隱藏 */
 :root[data-uid="shown"] .eye-off,
 :root[data-uid="hidden"] .eye,
@@ -183,7 +174,7 @@ select {
 
 .tabs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 4px;
   padding: 6px;
   border-bottom: 1px solid var(--line);
@@ -203,54 +194,82 @@ select {
   color: #ffffff;
 }
 
+/* 帳號列：所有分頁共用 */
+
+.account-bar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 4px 10px;
+  align-items: center;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--line);
+  background: light-dark(#faf6e8, #21270f);
+}
+
+.account-bar img {
+  grid-row: span 2;
+  border-radius: 8px;
+}
+
+.account-bar select {
+  grid-column: 2 / -1;
+  padding: 4px 6px;
+  color: light-dark(#5a24dc, #c6db70);
+  font-weight: 600;
+  opacity: 1;
+}
+
+.account-bar div {
+  display: flex;
+  gap: 0 5px;
+  align-items: baseline;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.account-bar div button {
+  min-height: 0;
+  padding: 0;
+  font-weight: 400;
+}
+
+.account-bar div button:disabled {
+  opacity: 1;
+}
+
+.account-bar div button:enabled {
+  text-decoration: underline;
+}
+
+#checkin-account {
+  margin-right: 8px;
+}
+
+#uid-toggle {
+  min-height: 24px;
+}
+
 main {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  min-height: 388px;
+  min-height: 356px;
   padding: 14px 16px;
 }
 
 /* 兌換 */
 
-.game {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-}
-
-.game img {
-  border-radius: 8px;
-}
-
-.game div {
-  display: grid;
-  flex: 1;
-  grid-template-columns: auto 1fr;
-  gap: 6px 10px;
-  align-items: baseline;
-  min-width: 0;
-}
-
-.role-row {
-  display: flex;
-  grid-column: 1 / -1;
-  gap: 4px;
-  align-items: center;
-  min-width: 0;
-}
-
-#account {
-  color: var(--muted);
-  font-size: 13px;
+/* 未登入時內容最多，間隔縮小才不會超過視窗高度 */
+#panel-redeem {
+  gap: 9px;
 }
 
 .countdown {
   display: flex;
   gap: 8px;
   align-items: center;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
 }
 
 #countdown {
@@ -326,53 +345,323 @@ form {
   gap: 8px;
 }
 
-#message {
+#message,
+#checkin-message {
   font-size: 13px;
   overflow-wrap: anywhere;
 }
 
-#check {
+.open-sheet {
   margin-top: auto;
 }
 
-#unofficial {
+.note {
   margin: -4px 0 -6px;
   color: var(--muted);
   font-size: 12px;
   text-align: center;
 }
 
-#account.ok,
+#checkin-state.ok,
+.account-bar .ok,
 .ok {
   color: var(--ok);
 }
 
-#account.bad,
+#checkin-state.bad,
+.account-bar .bad,
 .bad {
   color: var(--bad);
 }
 
-/* 紀錄 */
+/* 簽到 */
 
-#panel-history {
-  gap: 0;
-  height: 388px;
-  padding: 0;
+.award {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 8px 14px;
+  border: 1px solid var(--tint-line);
+  border-radius: 10px;
+  background: var(--tint);
 }
 
-.role-bar {
+.award img {
+  object-fit: contain;
+}
+
+.award div {
   display: flex;
-  gap: 8px;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.award p {
+  width: 100%;
+}
+
+.award strong {
+  font-size: 15px;
+}
+
+.award small,
+#checkin-state {
+  color: var(--muted);
+}
+
+#checkin-days {
+  color: var(--accent-text);
+}
+
+#mismatch {
+  font-size: 12px;
+}
+
+.records {
+  flex: 1;
+  min-height: 0;
+  padding: 10px 16px;
+  overflow-y: auto;
+}
+
+.records h2 {
+  margin: 0 0 6px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.records p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.record {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 10px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--bar);
+  font-size: 13px;
+}
+
+.record img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.record div {
+  flex: 1;
+  min-width: 0;
+}
+
+.record time {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.record .count {
+  padding: 0 6px;
+  border-radius: 5px;
+  background: var(--tint);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+/* 即時便箋 */
+
+#panel-notes {
+  height: 356px;
+  gap: 6px;
+  padding: 8px 16px;
+}
+
+#notes {
+  display: grid;
+  gap: 6px;
+}
+
+#notes small {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+#notes small.ok {
+  color: var(--ok);
+}
+
+#notes small.bad {
+  color: var(--bad);
+}
+
+#notes img {
+  flex: none;
+  object-fit: contain;
+}
+
+.resin {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 5px 14px;
+  border: 1px solid var(--tint-line);
+  border-radius: 10px;
+  background: var(--tint);
+}
+
+.resin div {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+}
+
+.resin {
+  font-size: 16px;
+}
+
+.resin strong {
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.resin progress,
+.resin div > small {
+  grid-column: 1 / -1;
+}
+
+.resin progress {
+  width: 100%;
+  height: 7px;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  appearance: none;
+}
+
+.resin progress::-webkit-progress-bar {
+  background: var(--off);
+}
+
+.resin progress::-webkit-progress-value {
+  background: var(--accent);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.tile,
+.expeditions {
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--bar);
+  font-size: 14px;
+}
+
+.tile {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  min-width: 0;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.tile > svg {
+  width: 38px;
+  height: 38px;
+  padding: 8px;
+  border-radius: 8px;
+  background: var(--tint);
+  color: var(--accent-text);
+}
+
+.tile div > * {
+  display: block;
+}
+
+.tile div > span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.tile strong {
+  font-size: 16px;
+}
+
+#notes .tile div > small {
+  font-size: 12px;
+}
+
+#expedition-list {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  min-height: 62px;
+  text-align: center;
+}
+
+#expedition-list img {
+  display: block;
+  width: 42px;
+  height: 42px;
+  margin: 0 auto;
+}
+
+.updated {
+  display: flex;
+  gap: 10px;
   align-items: center;
   justify-content: space-between;
-  min-height: 40px;
-  padding: 4px 8px 4px 16px;
-  border-bottom: 1px solid var(--line);
-  background: light-dark(#faf6e8, #21270f);
-  color: light-dark(#5a24dc, #c6db70);
-  font-size: 15px;
-  font-weight: 600;
-  overflow-wrap: anywhere;
+  margin-top: auto;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.updated button {
+  min-height: 26px;
+  padding: 2px 10px;
+  font-size: 12px;
+}
+
+.updated .bad {
+  color: var(--bad);
+}
+
+/* 紀錄：蓋住整個分頁，只在清單內捲動，視窗高度不變 */
+
+.sheet {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+/* 被蓋住的內容不能用鍵盤選到 */
+main:has(> .sheet:not([hidden])) > :not(.sheet) {
+  visibility: hidden;
+}
+
+.sheet header {
+  justify-content: space-between;
+  padding: 6px 8px 6px 16px;
+}
+
+.sheet header h2 {
+  margin: 0;
+  font-size: 14px;
 }
 
 ul {
@@ -466,7 +755,7 @@ footer:has(+ :popover-open) .chevron {
   transform: rotate(180deg);
 }
 
-#notices-menu {
+.menu {
   inset: auto auto 47px 8px;
   width: 236px;
   margin: 0;
@@ -478,7 +767,7 @@ footer:has(+ :popover-open) .chevron {
   box-shadow: 0 6px 20px rgb(0 0 0 / 30%);
 }
 
-#notices-menu button {
+.menu button {
   gap: 12px;
   justify-content: flex-start;
   width: 100%;
@@ -488,18 +777,22 @@ footer:has(+ :popover-open) .chevron {
   white-space: normal;
 }
 
-#notices-menu button:hover {
+.menu button:hover {
   background: var(--tint);
 }
 
-#notices-menu button[aria-pressed="true"] {
+.menu button[aria-pressed="true"] {
   border-color: var(--accent-text);
 }
 
-#notices-menu small {
+.menu small {
   display: block;
   color: var(--muted);
   font-size: 12px;
+}
+
+#switch-menu {
+  left: 62px;
 }
 
 #switch {

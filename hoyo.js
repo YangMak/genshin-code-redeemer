@@ -6,7 +6,7 @@ const ROLES_URL =
 const REDEEM_URL =
   "https://public-operation-hk4e.hoyoverse.com/common/apicdkey/api/webExchangeCdkey";
 const GAME_BIZ = "hk4e_global";
-const LANGS = { zh: "zh-tw", en: "en" }; // 官方網站使用的語言代碼
+export const LANGS = { zh: "zh-tw", en: "en" }; // 官方網站使用的語言代碼
 const TIMEOUT_MS = 15000;
 
 export const giftPage = (lang) => `https://genshin.hoyoverse.com/${LANGS[lang]}/gift`;
@@ -68,7 +68,7 @@ async function getJson(base, params) {
   return response.json();
 }
 
-function networkError(error) {
+export function networkError(error) {
   const message =
     error?.name === "TimeoutError"
       ? { key: "timeout" }
